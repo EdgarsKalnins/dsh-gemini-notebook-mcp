@@ -157,12 +157,14 @@ All settings are in [`cordis.patch.yml`](cordis.patch.yml):
       config:
         serverName: gemini-notebook
         transport: stdio
-        command: !!js '`${process.env.HOME}/.local/bin/notebooklm-mcp`'
+        command: !!js 'process.platform === "win32" ? `${process.env.USERPROFILE}/.local/bin/notebooklm-mcp.exe` : `${process.env.HOME}/.local/bin/notebooklm-mcp`'
         args: ['--transport', 'stdio']
         env:
           NOTEBOOKLM_HL: en
           NOTEBOOKLM_QUERY_TIMEOUT: '150'
-        toolCallTimeoutMs: 180000
+          # See cordis.patch.yml for the scoped IPv6 NO_PROXY filter.
+        toolCallTimeoutMs: 300000
+        startupTimeoutMs: 60000
         failOnStartupError: true
 ```
 
@@ -188,7 +190,8 @@ Google login lives in `~/.notebooklm-mcp-cli`, and is encrypted there if you use
 
 | Symptom | Fix |
 |---|---|
-| Plugin fails to activate | Check that `~/.local/bin/notebooklm-mcp --help` works, or fix `command` |
+| Plugin fails to activate | On macOS/Linux, check `~/.local/bin/notebooklm-mcp --help`; on Windows, check `%USERPROFILE%\.local\bin\notebooklm-mcp.exe --help`. Otherwise fix `command`. |
+| `Invalid port` in a proxy environment | The bundle filters bracketed IPv6 entries such as `[::1]` from `NO_PROXY` only for the MCP child process. For manual CLI use, remove those entries yourself; system proxy settings are not changed. |
 | `auth_status: stale` or auth errors | Run `nlm login`, then call `refresh_auth` or reload the plugin |
 | Queries time out on large notebooks | Raise `NOTEBOOKLM_QUERY_TIMEOUT` and `toolCallTimeoutMs`, or use `notebook_query_start` + `notebook_query_status` |
 | Rate-limit / quota errors | Ask the agent to call `usage_get`; NotebookLM meters a rolling ~5 h window plus a weekly cap |

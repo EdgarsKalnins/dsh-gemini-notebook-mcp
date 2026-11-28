@@ -6,11 +6,16 @@
       config:
         serverName: gemini-notebook
         transport: stdio
-        command: !!js '`${process.env.HOME}/.local/bin/notebooklm-mcp`'
+        command: !!js 'process.platform === "win32" ? `${process.env.USERPROFILE}/.local/bin/notebooklm-mcp.exe` : `${process.env.HOME}/.local/bin/notebooklm-mcp`'
         args: ['--transport', 'stdio']
         env:
           NOTEBOOKLM_HL: en
           NOTEBOOKLM_QUERY_TIMEOUT: '150'
+          # httpx rejects bracketed IPv6 bypass entries such as [::1].
+          # Filter only this MCP child; preserve host:port rules and system settings.
+          NO_PROXY: !!js '(process.env.NO_PROXY || "localhost,127.0.0.1").split(",").map(part => part.trim()).filter(part => !(/^\[[^\]]+\](?::\d+)?$/.test(part) || (part.match(/:/g) || []).length > 1)).join(",") || "localhost,127.0.0.1"'
+          no_proxy: !!js '(process.env.no_proxy || "localhost,127.0.0.1").split(",").map(part => part.trim()).filter(part => !(/^\[[^\]]+\](?::\d+)?$/.test(part) || (part.match(/:/g) || []).length > 1)).join(",") || "localhost,127.0.0.1"'
         # Queries take up to 120 s by default; research/studio waits can be longer.
-        toolCallTimeoutMs: 180000
+        toolCallTimeoutMs: 300000
+        startupTimeoutMs: 60000
         failOnStartupError: true

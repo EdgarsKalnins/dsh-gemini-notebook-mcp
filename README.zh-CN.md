@@ -68,6 +68,8 @@ nlm login --check
 - `NOTEBOOKLM_DOWNLOAD_DIR`：下载目录
 - `NOTEBOOKLM_BASE_URL` / `NOTEBOOKLM_PROJECT_ID`：企业版
 
+Windows 使用 `%USERPROFILE%\.local\bin\notebooklm-mcp.exe`，无需手动设置 `HOME`。代理环境出现 `Invalid port` 时，插件会仅在 MCP 子进程内过滤 `NO_PROXY` 中 `[::1]` 等 IPv6 条目，保留 `host:port` 规则且不修改系统代理；手动使用 CLI 时需自行清理。
+
 登录过期时运行 `nlm login`，然后调用 `refresh_auth` 或重新加载插件。
 
 ## 致谢与声明
